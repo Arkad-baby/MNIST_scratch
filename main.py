@@ -130,7 +130,7 @@ class NeuralNetwork:
         np.savez(file_path, **weights_dict)
         print(f"Weights saved to {file_path}")
 
-    def load_weights(self, file_path="model_weights.npz"):
+    def load_weights(self, file_path="weights/mnist_weights.npz"):
         if os.path.exists(file_path):
             data = np.load(file_path)
             for i, layer in enumerate(self.layers):
@@ -162,7 +162,7 @@ def calculate_accuracy(network, x_test, y_test):
 
 
 def get_mnist():
-    file_path="mnist_data.npz"
+    file_path="weights/mnist_data.npz"
     
     if os.path.exists(file_path):
         print(f'Fetching data from the local file')
@@ -235,42 +235,56 @@ def plot_seaborn_dashboard(network, x_test, y_test):
     plt.show()
 
 
-# 1. Initialize Network
-net = NeuralNetwork()
-net.add(Linear(784,128))
-net.add(RELU())
-net.add(Linear(128,10))
+# # 1. Initialize Network
+# net = NeuralNetwork()
+# net.add(Linear(784,128))
+# net.add(RELU())
+# net.add(Linear(128,10))
 
-#2. Setup loss
-net.set_loss(mse,mse_derivative)
+# #2. Setup loss
+# net.set_loss(mse,mse_derivative)
 
-# 2. Try to load existing weights
-weights_file = "mnist_weights.npz"
-if not net.load_weights(weights_file):
-    print("No saved weights found. Starting full training...")
-    # 3. Train on ALL 60,000 images
-    # We use a lower learning rate (0.01) for the full dataset to keep training stable
-    net.train(x_train, y_train, epochs=10, learning_rate=0.01)
-    net.save_weights(weights_file)
-else:
-    print("Skipping training. Model is ready for predictions!")
-
-
-print("\n--- Sample Predictions ---")
-for  i,(x,label) in enumerate(zip(x_test[:500],y_test[:500])):
-    x=x.reshape(1,-1)
-    output=net.predict(x=x)
-    actual_digit=np.argmax(label)
-    predicted_digit=np.argmax(output)
-    status = "✅" if predicted_digit == actual_digit else "❌"
-    print(f"Sample {i+1}: Predicted: {predicted_digit}, Actual: {actual_digit} {status}")
-
-# 4. Final Evaluation
-acc = calculate_accuracy(net, x_test, y_test)
-print(f"Final Test Accuracy: {acc * 100}")
-plot_seaborn_dashboard(net, x_test, y_test)
+# # 2. Try to load existing weights
+# weights_file = "weights/mnist_weights.npz"
+# if not net.load_weights(weights_file):
+#     print("No saved weights found. Starting full training...")
+#     # 3. Train on ALL 60,000 images
+#     # We use a lower learning rate (0.01) for the full dataset to keep training stable
+#     net.train(x_train, y_train, epochs=10, learning_rate=0.01)
+#     net.save_weights(weights_file)
+# else:
+#     print("Skipping training. Model is ready for predictions!")
 
 
+# print("\n--- Sample Predictions ---")
+# for  i,(x,label) in enumerate(zip(x_test[:500],y_test[:500])):
+#     x=x.reshape(1,-1)
+#     output=net.predict(x=x)
+#     actual_digit=np.argmax(label)
+#     predicted_digit=np.argmax(output)
+#     status = "✅" if predicted_digit == actual_digit else "❌"
+#     print(f"Sample {i+1}: Predicted: {predicted_digit}, Actual: {actual_digit} {status}")
+
+# # 4. Final Evaluation
+# acc = calculate_accuracy(net, x_test, y_test)
+# print(f"Final Test Accuracy: {acc * 100}")
+# plot_seaborn_dashboard(net, x_test, y_test)
+
+
+
+# Function to load trained model
+def load_trained_model(weights_path="weights/mnist_weights.npz"):
+    """Load the pre-trained MNIST model"""
+    net = NeuralNetwork()
+    net.add(Linear(784, 128))
+    net.add(RELU())
+    net.add(Linear(128, 10))
+    net.set_loss(mse, mse_derivative)
+    
+    if net.load_weights(weights_path):
+        return net
+    else:
+        raise FileNotFoundError(f"Model weights not found at {weights_path}")
 # num=np.asarray(x_train[1]).reshape(28,28)
 # plt.imshow(num,cmap='gray',interpolation="None")
 # plt.show()
