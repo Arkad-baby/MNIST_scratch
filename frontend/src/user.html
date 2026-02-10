@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 50px 30px 40px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            color: white;
+        }
+
+        .profile-pic-wrapper {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-pic-placeholder {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid white;
+            background: linear-gradient(135deg, #a8b7ff 0%, #b8a8ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .profile-body {
+            background: white;
+            padding: 0;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            padding: 25px 30px 15px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-grid {
+            padding: 0 30px 30px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: #d1fae5;
+            color: #059669;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            width: calc(100% - 60px);
+            margin: 30px;
+            padding: 14px;
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .loader-container {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .info-grid {
+                padding: 0 20px 20px;
+            }
+
+            .section-title {
+                padding: 20px 20px 10px;
+            }
+
+            .back-btn {
+                width: calc(100% - 40px);
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>👤 User Profile</h1>
+        <div class="nav-links">
+            <a href="home.html" class="nav-btn">🏠 Dashboard</a>
+            <button class="nav-btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-pic-wrapper">
+                <div id="profilePicPlaceholder" class="profile-pic-placeholder">K</div>
+                <img id="profilePic" class="profile-pic" style="display: none;" alt="Profile Picture">
+            </div>
+            <h2 class="profile-name" id="profileName">Loading...</h2>
+            <p class="profile-email" id="profileEmail">Loading...</p>
+        </div>
+
+        <div class="profile-body">
+            <div class="section-title">
+                📋 Account Information
+            </div>
+
+            <div id="loadingContainer" class="loader-container">
+                <div class="loader"></div>
+                <p style="margin-top: 20px; color: #666;">Loading your profile...</p>
+            </div>
+
+            <div id="profileInfo" class="info-grid" style="display: none;">
+                <div class="info-row">
+                    <span class="info-label">User ID</span>
+                    <span class="info-value" id="userId">#0</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value" id="fullName">-</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Email Address</span>
+                    <span class="info-value" id="emailAddress">-</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Profile Picture</span>
+                    <span class="info-value" id="profilePicStatus">
+                        <span class="badge">✓ Set</span>
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Member Since</span>
+                    <span class="info-value" id="memberSince">-</span>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="window.location.href='home.html'">
+                ← Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // API CONFIGURATION
+        // ========================================
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+
+        // ========================================
+        // LOAD USER PROFILE
+        // ========================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userEmail = localStorage.getItem('userEmail');
+
+            // Check authentication
+            if (isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Fetch user data
+            if (userEmail) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/users/email/${userEmail}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch user data');
+                    }
+
+                    const userData = await response.json();
+                    displayUserProfile(userData);
+
+                } catch (error) {
+                    console.error('Error fetching user data:', error);
+                    document.getElementById('loadingContainer').innerHTML = '<p style="color: #dc2626;">Failed to load profile. Please try again.</p>';
+                }
+            }
+        });
+
+        function displayUserProfile(user) {
+            // Hide loader
+            document.getElementById('loadingContainer').style.display = 'none';
+            document.getElementById('profileInfo').style.display = 'block';
+
+            // Display profile picture or initial
+            if (user.profile_pic && user.has_profile_pic) {
+                document.getElementById('profilePic').src = user.profile_pic;
+                document.getElementById('profilePic').style.display = 'block';
+                document.getElementById('profilePicPlaceholder').style.display = 'none';
+            } else {
+                const initial = user.name ? user.name.charAt(0).toUpperCase() : 'U';
+                document.getElementById('profilePicPlaceholder').textContent = initial;
+            }
+
+            // Display header info
+            document.getElementById('profileName').textContent = user.name || 'User';
+            document.getElementById('profileEmail').textContent = user.email || '';
+
+            // Display account information
+            document.getElementById('userId').textContent = `#${user.id}`;
+            document.getElementById('fullName').textContent = user.name || '-';
+            document.getElementById('emailAddress').textContent = user.email || '-';
+
+            // Profile picture status
+            if (user.has_profile_pic) {
+                document.getElementById('profilePicStatus').innerHTML = '<span class="badge">✓ Set</span>';
+            } else {
+                document.getElementById('profilePicStatus').innerHTML = '<span style="color: #999;">Not Set</span>';
+            }
+
+            // Member since
+            if (user.created_at) {
+                const date = new Date(user.created_at);
+                document.getElementById('memberSince').textContent = date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+
+            // Store user data
+            localStorage.setItem('userData', JSON.stringify(user));
+        }
+
+        // ========================================
+        // LOGOUT FUNCTIONALITY
+        // ========================================
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userData');
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

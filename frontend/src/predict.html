@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digit Recognition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .canvas-container {
+            background: #f8f9ff;
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #drawCanvas {
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            cursor: crosshair;
+            background: white;
+            touch-action: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .upload-area {
+            background: #f8f9ff;
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragging {
+            background: #e8ebff;
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .upload-subtext {
+            color: #999;
+            font-size: 13px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-container {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .preview-container.show {
+            display: block;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-digit {
+            font-size: 80px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .result-label {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .result-confidence {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            border-left: 4px solid #dc2626;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            #drawCanvas {
+                width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🤖 Digit Recognition</h1>
+        <div class="nav-links">
+            <a href="home.html" class="nav-btn">🏠 Home</a>
+            <a href="gallery.html" class="nav-btn">🖼️ My Images</a>
+            <a href="user.html" class="nav-btn">👤 Profile</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- Draw Section -->
+            <div class="card">
+                <h2>✍️ Draw a Digit</h2>
+                <p>Draw a number from 0-9 on the canvas below</p>
+
+                <div id="drawError" class="error-message"></div>
+
+                <div class="canvas-container">
+                    <canvas id="drawCanvas" width="280" height="280"></canvas>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="clearCanvas()">🗑️ Clear</button>
+                    <button class="btn btn-primary" onclick="predictDrawing()">🔮 Predict</button>
+                </div>
+
+                <div id="drawResult" class="result-card" style="margin-top: 20px;">
+                    <div class="result-label">Predicted Digit:</div>
+                    <div class="result-digit" id="drawResultDigit">-</div>
+                    <div class="result-confidence" id="drawResultConfidence">-</div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card">
+                <h2>📤 Upload an Image</h2>
+                <p>Upload a handwritten digit image for recognition</p>
+
+                <div id="uploadError" class="error-message"></div>
+
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to upload or drag & drop</div>
+                    <div class="upload-subtext">PNG, JPG up to 10MB</div>
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+
+                <div id="previewContainer" class="preview-container">
+                    <img id="previewImage" class="preview-image" alt="Preview">
+                    <button class="btn btn-primary" onclick="predictUpload()">🔮 Predict Uploaded Image</button>
+                </div>
+
+                <div id="uploadResult" class="result-card" style="margin-top: 20px;">
+                    <div class="result-label">Predicted Digit:</div>
+                    <div class="result-digit" id="uploadResultDigit">-</div>
+                    <div class="result-confidence" id="uploadResultConfidence">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // API CONFIGURATION
+        // ========================================
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+        const PREDICT_ENDPOINT = `${API_BASE_URL}/predict/upload/`;
+
+        // ========================================
+        // CANVAS SETUP
+        // ========================================
+        const canvas = document.getElementById('drawCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Set up canvas
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 20;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Mouse events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Touch events for mobile
+        canvas.addEventListener('touchstart', handleTouchStart);
+        canvas.addEventListener('touchmove', handleTouchMove);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(currentX, currentY);
+            ctx.stroke();
+
+            lastX = currentX;
+            lastY = currentY;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            lastX = touch.clientX - rect.left;
+            lastY = touch.clientY - rect.top;
+            isDrawing = true;
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!isDrawing) return;
+
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const currentX = touch.clientX - rect.left;
+            const currentY = touch.clientY - rect.top;
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(currentX, currentY);
+            ctx.stroke();
+
+            lastX = currentX;
+            lastY = currentY;
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('drawResult').classList.remove('show');
+            hideError('draw');
+        }
+
+        // ========================================
+        // FILE UPLOAD HANDLING
+        // ========================================
+        const uploadArea = document.getElementById('uploadArea');
+        let selectedFile = null;
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragging');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragging');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragging');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showError('upload', 'Please upload an image file');
+                return;
+            }
+
+            selectedFile = file;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('previewImage').src = e.target.result;
+                document.getElementById('previewContainer').classList.add('show');
+                document.getElementById('uploadResult').classList.remove('show');
+                hideError('upload');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ========================================
+        // PREDICTION FUNCTIONS
+        // ========================================
+        async function predictDrawing() {
+            hideError('draw');
+            
+            // Check if canvas is empty
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            let isEmpty = true;
+            
+            for (let i = 0; i < pixels.length; i += 4) {
+                if (pixels[i + 3] > 0) { // Check alpha channel
+                    isEmpty = false;
+                    break;
+                }
+            }
+            
+            if (isEmpty) {
+                showError('draw', 'Please draw a digit first!');
+                return;
+            }
+
+            try {
+                // Convert canvas to blob
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                
+                // Create FormData
+                const formData = new FormData();
+                formData.append('file', blob, 'drawing.png');
+
+                // Show loading
+                const resultCard = document.getElementById('drawResult');
+                resultCard.classList.add('show');
+                resultCard.innerHTML = '<div class="loader"></div><p>Analyzing...</p>';
+
+                // Send to API
+                const response = await fetch(PREDICT_ENDPOINT, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Prediction failed');
+                }
+
+                const data = await response.json();
+                displayDrawResult(data);
+
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showError('draw', 'Failed to predict. Please try again.');
+                document.getElementById('drawResult').classList.remove('show');
+            }
+        }
+
+        async function predictUpload() {
+            hideError('upload');
+
+            if (!selectedFile) {
+                showError('upload', 'Please select a file first!');
+                return;
+            }
+
+            try {
+                // Create FormData
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                // Show loading
+                const resultCard = document.getElementById('uploadResult');
+                resultCard.classList.add('show');
+                resultCard.innerHTML = '<div class="loader"></div><p>Analyzing...</p>';
+
+                // Send to API
+                const response = await fetch(PREDICT_ENDPOINT, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Prediction failed');
+                }
+
+                const data = await response.json();
+                displayUploadResult(data);
+
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showError('upload', 'Failed to predict. Please try again.');
+                document.getElementById('uploadResult').classList.remove('show');
+            }
+        }
+
+        // ========================================
+        // DISPLAY RESULTS
+        // ========================================
+        function displayDrawResult(data) {
+            const resultCard = document.getElementById('drawResult');
+            const digit = data.prediction !== undefined ? data.prediction : (data.predicted_digit || '-');
+            const confidence = data.confidence ? (data.confidence * 100).toFixed(1) : '-';
+
+            resultCard.innerHTML = `
+                <div class="result-label">Predicted Digit:</div>
+                <div class="result-digit">${digit}</div>
+                <div class="result-confidence">Confidence: ${confidence}%</div>
+            `;
+        }
+
+        function displayUploadResult(data) {
+            const resultCard = document.getElementById('uploadResult');
+            const digit = data.prediction !== undefined ? data.prediction : (data.predicted_digit || '-');
+            const confidence = data.confidence ? (data.confidence * 100).toFixed(1) : '-';
+
+            resultCard.innerHTML = `
+                <div class="result-label">Predicted Digit:</div>
+                <div class="result-digit">${digit}</div>
+                <div class="result-confidence">Confidence: ${confidence}%</div>
+            `;
+        }
+
+        // ========================================
+        // UTILITY FUNCTIONS
+        // ========================================
+        function showError(type, message) {
+            const errorEl = document.getElementById(`${type}Error`);
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        function hideError(type) {
+            const errorEl = document.getElementById(`${type}Error`);
+            errorEl.classList.remove('show');
+        }
+
+        // Check authentication on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>
