@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-from fastapi.middleware.cors import CORSMiddleware  # Add this import
+from fastapi.middleware.cors import CORSMiddleware 
 from routes.users import router as user_router 
 from routes.images import router as images_router 
 from predict import router as predict_router

@@ -7,7 +7,7 @@ load_dotenv()
 
 # Get Supabase credentials from environment variables
 SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY")  # Changed from SUPABASE_KEY
+SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_KEY") 
 
 # Validate credentials
 if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
